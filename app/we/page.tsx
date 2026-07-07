@@ -6,9 +6,10 @@ import TemplatePage from '@/components/TemplatePage'
 import MaterialsBank from '@/components/MaterialsBank'
 import WEPredictionPage from '@/components/WEPredictionPage'
 import WEMaterialsReviewPage from '@/components/WEMaterialsReviewPage'
+import WEUltimatePrepPage from '@/components/WEUltimatePrepPage'
 
 export default function WEPage() {
-  const [tab, setTab] = useState<'strategy' | 'template' | 'materials' | 'predictions'>('template')
+  const [tab, setTab] = useState<'strategy' | 'template' | 'materials' | 'predictions' | 'ultimate'>('template')
 
   return (
     <>
@@ -24,7 +25,7 @@ export default function WEPage() {
         </div>
 
         <div className="flex gap-1 mb-6 border-b border-gray-200">
-          {([['strategy', '解题方案'], ['template', '完整模板'], ['materials', '背素材'], ['predictions', '预测范文']] as const).map(([key, label]) => (
+          {([['strategy', '解题方案'], ['template', '完整模板'], ['materials', '背素材'], ['predictions', '预测范文'], ['ultimate', '终极备考']] as const).map(([key, label]) => (
             <button
               key={key}
               onClick={() => setTab(key)}
@@ -44,9 +45,10 @@ export default function WEPage() {
           {tab === 'template' && <TemplatePage />}
           {tab === 'materials' && <WEMaterialsReviewPage />}
           {tab === 'predictions' && <WEPredictionPage />}
+          {tab === 'ultimate' && <WEUltimatePrepPage />}
         </div>
 
-        {tab !== 'predictions' && tab !== 'materials' && <MaterialsBank />}
+        {tab !== 'predictions' && tab !== 'materials' && tab !== 'ultimate' && <MaterialsBank />}
       </main>
     </>
   )

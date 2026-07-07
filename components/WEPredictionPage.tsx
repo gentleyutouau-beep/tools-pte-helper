@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
-type Category =
+export type Category =
   | 'Education & Learning'
   | 'Technology'
   | 'Work & Economy'
@@ -12,7 +12,7 @@ type Category =
   | 'Environment & Sustainability'
   | 'Health & Lifestyle'
 
-interface EssayData {
+export interface EssayData {
   id: string
   category: Category
   title: string
@@ -32,7 +32,7 @@ interface EssayData {
   restatement: string
 }
 
-const CATEGORIES: Category[] = [
+export const CATEGORIES: Category[] = [
   'Education & Learning',
   'Technology',
   'Work & Economy',
@@ -52,7 +52,7 @@ const HIGHLIGHT_STYLE: Record<string, string> = {
   solution: 'bg-orange-100 text-orange-900 border-orange-200',
 }
 
-const ESSAYS: EssayData[] = [
+export const ESSAYS: EssayData[] = [
   {
     id: 'public-transport-roads',
     category: 'Society & Culture',
@@ -187,6 +187,25 @@ const ESSAYS: EssayData[] = [
     restatement: 'a healthy balance between work and life should be taken seriously',
   },
   {
+    id: 'personal-life-solution',
+    category: 'Work & Economy',
+    title: 'Overwork and Personal Time',
+    prompt: 'Many people find that work leaves little time for people’s personal life. How widespread is it? How can we solve the problems caused by the shortage of time?',
+    topic: 'overwork and the shortage of personal time',
+    question: 'work leaves little time for people’s personal life',
+    thesis: 'this problem is widespread, but it can be solved through personal discipline and supportive workplace policies',
+    domains: 'mental health and family relationships',
+    example: 'many employees are expected to reply to messages after work and during weekends',
+    affected: 'employees and families',
+    secondExample: 'young workers in large cities often spend most of their time trying to secure promotions',
+    beneficiary: 'working adults',
+    field: 'health, rest and family communication',
+    issue: 'burnout, stress and weak family relationships',
+    challengeGroup: 'employees and their families',
+    solution: 'clear work boundaries, flexible schedules and reasonable company rules',
+    restatement: 'overwork-related time shortages can be reduced through individual and workplace efforts',
+  },
+  {
     id: 'parents-legal-responsibility',
     category: 'Government, Law & Policy',
     title: 'Parents and Children’s Actions',
@@ -261,6 +280,25 @@ const ESSAYS: EssayData[] = [
     challengeGroup: 'policy makers',
     solution: 'strong enforcement and public education',
     restatement: 'law is an important tool for changing behavior, but education is also needed',
+  },
+  {
+    id: 'law-effect-human-behavior',
+    category: 'Government, Law & Policy',
+    title: 'Law Effect',
+    prompt: 'Some people think human behavior can be changed by laws, while others think laws have little effect. What is your opinion?',
+    topic: 'legal rules',
+    question: 'human behavior can be changed by laws',
+    thesis: 'laws can influence human behavior, but they work best when people also understand the reasons behind them',
+    domains: 'public safety and social order',
+    example: 'strict drink-driving laws can make people avoid dangerous behavior on the road',
+    affected: 'citizens and local communities',
+    secondExample: 'rules against smoking in public places have changed many people’s daily habits',
+    beneficiary: 'the general public',
+    field: 'safety and responsible behavior',
+    issue: 'weak enforcement and limited public awareness',
+    challengeGroup: 'policy makers and citizens',
+    solution: 'fair punishment, clear enforcement and legal education',
+    restatement: 'laws can change behavior when they are practical, fair and well explained',
   },
   {
     id: 'late-submission',
@@ -472,6 +510,25 @@ const ESSAYS: EssayData[] = [
     restatement: 'cheap public transport is positive if cities can support its cost',
   },
   {
+    id: 'studying-abroad-overrated',
+    category: 'Education & Learning',
+    title: 'Studying Abroad',
+    prompt: 'It is often argued that studying overseas is overrated. Many scholars study locally. To what extent do you agree?',
+    topic: 'studying overseas',
+    question: 'studying overseas is overrated',
+    thesis: 'studying overseas is not overrated because it offers important learning and personal growth',
+    domains: 'education and personal development',
+    example: 'students who live in another country can become more independent and solve daily problems by themselves',
+    affected: 'students and universities',
+    secondExample: 'experiencing a different culture can help learners become more open-minded',
+    beneficiary: 'international students',
+    field: 'language ability and global understanding',
+    issue: 'high costs and homesickness',
+    challengeGroup: 'students and families',
+    solution: 'careful preparation, scholarships and support from universities',
+    restatement: 'overseas study remains valuable when students are well prepared',
+  },
+  {
     id: 'climate-area-focus',
     category: 'Environment & Sustainability',
     title: 'Climate Change Study Area',
@@ -508,6 +565,25 @@ const ESSAYS: EssayData[] = [
     challengeGroup: 'consumers',
     solution: 'honest marketing and good product quality',
     restatement: 'long-term reputation should be the main focus of marketing',
+  },
+  {
+    id: 'travel-for-education',
+    category: 'Education & Learning',
+    title: 'Travel for Education',
+    prompt: 'Some believe the value of travel is highly overrated. One brilliant scholar never leaves the home base. To what extent do you agree that travel is not a necessary component of a quality education?',
+    topic: 'travel for education',
+    question: 'travel is not a necessary component of a quality education',
+    thesis: 'travel is a valuable part of education because it turns knowledge into real experience',
+    domains: 'academic learning and personal growth',
+    example: 'visiting historical sites can turn textbook facts into real stories that students remember',
+    affected: 'students and teachers',
+    secondExample: 'seeing mountains, rivers and museums in person can make lessons more vivid',
+    beneficiary: 'learners',
+    field: 'cultural understanding and practical skills',
+    issue: 'travel costs and unequal access',
+    challengeGroup: 'students from low-income families',
+    solution: 'school-organized trips, financial support and careful safety planning',
+    restatement: 'travel can improve the quality of education when it is planned fairly and safely',
   },
   {
     id: 'tourism-less-developed',
