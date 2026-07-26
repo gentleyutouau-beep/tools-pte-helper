@@ -16,8 +16,26 @@ interface ApiCheckInRecord {
   updatedAt: number
 }
 
-const START_DATE = new Date(Date.UTC(2026, 5, 17))
-const END_DATE = new Date(Date.UTC(2026, 7, 31))
+const ROUNDS = [
+  {
+    id: 'first-exam',
+    label: '第一次考试',
+    description: '已归档',
+    startDate: '2026-06-17',
+    endDate: '2026-07-26',
+    archived: true,
+  },
+  {
+    id: 'second-review',
+    label: '第二轮复习',
+    description: '进行中',
+    startDate: '2026-07-27',
+    endDate: '2026-10-31',
+    archived: false,
+  },
+] as const
+
+type RoundId = typeof ROUNDS[number]['id']
 const STORAGE_KEY = 'pte-checkin-records-v1'
 const MIGRATION_KEY = 'pte-checkin-local-migrated-v1'
 const SYNC_DEBOUNCE_MS = 3000
@@ -49,11 +67,12 @@ const COLUMNS = GROUPS.flatMap(group =>
   }))
 )
 
-function buildDates() {
+function buildDates(startDate: string, endDate: string) {
   const dates: { key: string; label: string }[] = []
-  const current = new Date(START_DATE)
+  const current = new Date(`${startDate}T00:00:00Z`)
+  const end = new Date(`${endDate}T00:00:00Z`)
 
-  while (current <= END_DATE) {
+  while (current <= end) {
     const month = current.getUTCMonth() + 1
     const day = current.getUTCDate()
     dates.push({
@@ -160,7 +179,12 @@ function getPracticedItems(row: Record<string, string> = {}) {
 }
 
 export default function CheckInTable() {
-  const dates = useMemo(() => buildDates(), [])
+  const [roundId, setRoundId] = useState<RoundId>('second-review')
+  const activeRound = ROUNDS.find(round => round.id === roundId) || ROUNDS[1]
+  const dates = useMemo(
+    () => buildDates(activeRound.startDate, activeRound.endDate),
+    [activeRound.endDate, activeRound.startDate]
+  )
   const todayKey = useMemo(() => getTodayKey(), [])
   const [person, setPerson] = useState<Person>('Rick')
   const [records, setRecords] = useState<Records>({})
@@ -171,6 +195,10 @@ export default function CheckInTable() {
   const hasAutoScrolledRef = useRef(false)
   const pendingRef = useRef<Record<string, ApiCheckInRecord>>({})
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    hasAutoScrolledRef.current = false
+  }, [roundId])
 
   const scrollToToday = useCallback((behavior: ScrollBehavior = 'smooth', revealTable = false) => {
     const scroller = tableScrollerRef.current
@@ -331,7 +359,12 @@ export default function CheckInTable() {
   }
 
   const personRecords = records[person] || {}
-  const totalPractice = Object.values(personRecords).reduce((sum, row) => {
+  const roundRecords = Object.fromEntries(
+    Object.entries(personRecords).filter(
+      ([dateKey]) => dateKey >= activeRound.startDate && dateKey <= activeRound.endDate
+    )
+  )
+  const totalPractice = Object.values(roundRecords).reduce((sum, row) => {
     return sum + Object.values(row).reduce((rowSum, value) => rowSum + (Number(value) || 0), 0)
   }, 0)
   const todayRow = personRecords[todayKey] || {}
@@ -403,7 +436,7 @@ export default function CheckInTable() {
     ctx.font = '800 58px Arial'
     ctx.fillText('Daily Check-in', 110, 220)
     ctx.font = '600 30px Arial'
-    ctx.fillText(`${person} · ${formatDateLabel(todayKey)}`, 112, 270)
+    ctx.fillText(`${person} · ${formatDateLabel(todayKey)} · 第二轮复习`, 112, 270)
 
     ctx.fillStyle = '#ffffff'
     ctx.beginPath()
@@ -530,7 +563,7 @@ export default function CheckInTable() {
             <h1 className="text-3xl font-bold text-gray-900">PTE 打卡表</h1>
           </div>
           <p className="mt-3 text-sm text-gray-500">
-            日期到 8 月 31 日，记录会自动同步到数据库。
+            第一次考试记录已归档；第二轮复习从 7 月 27 日开始。记录会自动同步到数据库。
             <span className="ml-2 text-gray-400">
               {syncStatus === 'loading' && '加载中'}
               {syncStatus === 'saving' && '保存中'}
@@ -541,6 +574,23 @@ export default function CheckInTable() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <div className="flex rounded-full bg-amber-50 p-1 ring-1 ring-amber-200">
+            {ROUNDS.map(round => (
+              <button
+                key={round.id}
+                type="button"
+                aria-pressed={roundId === round.id}
+                onClick={() => setRoundId(round.id)}
+                className={`h-9 rounded-full px-4 text-sm font-semibold transition-colors ${
+                  roundId === round.id
+                    ? 'bg-amber-500 text-white shadow-sm'
+                    : 'text-amber-800 hover:bg-white'
+                }`}
+              >
+                {round.label}
+              </button>
+            ))}
+          </div>
           <div className="flex rounded-full bg-gray-100 p-1">
             {PEOPLE.map(name => (
               <button
@@ -561,14 +611,16 @@ export default function CheckInTable() {
           <button
             type="button"
             onClick={generateShareImage}
-            className="h-10 rounded-full bg-emerald-600 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
+            disabled={activeRound.archived}
+            className="h-10 rounded-full bg-emerald-600 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-gray-300"
           >
             预览今日分享图
           </button>
           <button
             type="button"
             onClick={() => scrollToToday('smooth', true)}
-            className="h-10 rounded-full bg-gray-900 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-gray-800"
+            disabled={!dates.some(date => date.key === todayKey)}
+            className="h-10 rounded-full bg-gray-900 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-300"
           >
             回到今天
           </button>
@@ -577,16 +629,17 @@ export default function CheckInTable() {
 
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">当前</p>
-            <p className="mt-1 text-2xl font-bold text-gray-900">{person}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">当前轮次</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">{activeRound.label}</p>
+            <p className="mt-1 text-xs font-medium text-gray-500">{activeRound.description} · {person}</p>
           </div>
           <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">总练习题数</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">本轮练习题数</p>
             <p className="mt-1 text-2xl font-bold text-gray-900">{totalPractice}</p>
           </div>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">当日练习题数</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-900">{todayTotal}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">{activeRound.archived ? '轮次状态' : '当日练习题数'}</p>
+            <p className="mt-1 text-2xl font-bold text-emerald-900">{activeRound.archived ? '已归档' : todayTotal}</p>
           </div>
         </div>
       </div>
@@ -637,10 +690,11 @@ export default function CheckInTable() {
                     <td key={column.id} className="border border-gray-200 p-0">
                       <input
                         inputMode="numeric"
+                        disabled={activeRound.archived}
                         aria-label={`${person} ${date.label} ${column.group} ${column.label}`}
                         value={value}
                         onChange={event => updateCell(date.key, column.id, event.target.value)}
-                        className="h-10 w-full bg-transparent px-1 text-center text-base font-semibold text-gray-900 outline-none transition-colors focus:bg-amber-100 focus:ring-2 focus:ring-inset focus:ring-amber-300"
+                        className="h-10 w-full bg-transparent px-1 text-center text-base font-semibold text-gray-900 outline-none transition-colors focus:bg-amber-100 focus:ring-2 focus:ring-inset focus:ring-amber-300 disabled:cursor-default disabled:text-gray-500"
                       />
                     </td>
                   )
