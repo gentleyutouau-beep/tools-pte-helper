@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { readCheckInRecords, writeCheckInRecords, type CheckInRecord } from '@/lib/checkInStore'
 
-const PEOPLE = new Set(['Rick', 'Yana'])
+const PEOPLE = new Set(['Rick', 'Yana', 'James'])
 const MAX_RECORDS_PER_REQUEST = 500
 
 export const dynamic = 'force-dynamic'

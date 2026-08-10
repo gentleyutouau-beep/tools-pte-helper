@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-const PEOPLE = ['Rick', 'Yana'] as const
+const PEOPLE = ['Rick', 'Yana', 'James'] as const
 
 type Person = typeof PEOPLE[number]
 type Records = Record<string, Record<string, Record<string, string>>>
