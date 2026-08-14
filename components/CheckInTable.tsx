@@ -28,8 +28,16 @@ const ROUNDS = [
   {
     id: 'second-review',
     label: '第二轮复习',
-    description: '进行中',
+    description: '已归档',
     startDate: '2026-07-27',
+    endDate: '2026-08-14',
+    archived: true,
+  },
+  {
+    id: 'third-review',
+    label: '第三轮复习',
+    description: '进行中',
+    startDate: '2026-08-15',
     endDate: '2026-10-31',
     archived: false,
   },
@@ -179,8 +187,8 @@ function getPracticedItems(row: Record<string, string> = {}) {
 }
 
 export default function CheckInTable() {
-  const [roundId, setRoundId] = useState<RoundId>('second-review')
-  const activeRound = ROUNDS.find(round => round.id === roundId) || ROUNDS[1]
+  const [roundId, setRoundId] = useState<RoundId>('third-review')
+  const activeRound = ROUNDS.find(round => round.id === roundId) || ROUNDS[ROUNDS.length - 1]
   const dates = useMemo(
     () => buildDates(activeRound.startDate, activeRound.endDate),
     [activeRound.endDate, activeRound.startDate]
@@ -436,7 +444,7 @@ export default function CheckInTable() {
     ctx.font = '800 58px Arial'
     ctx.fillText('Daily Check-in', 110, 220)
     ctx.font = '600 30px Arial'
-    ctx.fillText(`${person} · ${formatDateLabel(todayKey)} · 第二轮复习`, 112, 270)
+    ctx.fillText(`${person} · ${formatDateLabel(todayKey)} · ${activeRound.label}`, 112, 270)
 
     ctx.fillStyle = '#ffffff'
     ctx.beginPath()
@@ -563,7 +571,7 @@ export default function CheckInTable() {
             <h1 className="text-3xl font-bold text-gray-900">PTE 打卡表</h1>
           </div>
           <p className="mt-3 text-sm text-gray-500">
-            第一次考试记录已归档；第二轮复习从 7 月 27 日开始。记录会自动同步到数据库。
+            前两轮记录已归档；第三轮复习从 8 月 15 日开始。记录会自动同步到数据库。
             <span className="ml-2 text-gray-400">
               {syncStatus === 'loading' && '加载中'}
               {syncStatus === 'saving' && '保存中'}
